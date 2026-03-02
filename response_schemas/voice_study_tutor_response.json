@@ -1,0 +1,8 @@
+{
+  "agent_name": "Voice Study Tutor",
+  "agent_id": "69a50028b804714191c768d2",
+  "description": "A multilingual voice-enabled AI tutor that explains topics, PDF content, concepts, and study materials through real-time voice conversation. Students can speak in any language and get voice explanations, ask follow-up questions, and have interactive discussions about their study materials.",
+  "agent_type": "voice",
+  "accessor": "websocket",
+  "auto_generated": true
+}

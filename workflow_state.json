@@ -10,6 +10,17 @@
       "agent_id": "69a4fd7b6f8bdb5f8163f980",
       "name": "Study Planner Agent",
       "has_knowledge_base": false
+    },
+    "voice_tutor_agent": {
+      "agent_id": "69a50028b804714191c768d2",
+      "name": "Voice Study Tutor",
+      "has_knowledge_base": false,
+      "is_voice_agent": true,
+      "voice_config": {
+        "initiator": "human",
+        "language": "English",
+        "voice": "sage"
+      }
     }
   }
 }

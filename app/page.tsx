@@ -4,13 +4,14 @@ import React, { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
-import { FiMessageSquare, FiFileText, FiCalendar, FiCheckSquare, FiChevronLeft, FiChevronRight, FiCpu } from 'react-icons/fi'
+import { FiMessageSquare, FiFileText, FiCalendar, FiCheckSquare, FiChevronLeft, FiChevronRight, FiCpu, FiMic } from 'react-icons/fi'
 
 import ChatSection from './sections/ChatSection'
 import MyNotesSection from './sections/MyNotesSection'
 import StudyPlannerSection from './sections/StudyPlannerSection'
 import type { PlannerData } from './sections/StudyPlannerSection'
 import RevisionTestsSection from './sections/RevisionTestsSection'
+import VoiceTutorSection from './sections/VoiceTutorSection'
 
 // ErrorBoundary
 class ErrorBoundary extends React.Component<
@@ -49,11 +50,13 @@ class ErrorBoundary extends React.Component<
 const AGENTS = [
   { id: '69a4fd686f8bdb5f8163f97e', name: 'Study Helper', purpose: 'Answers questions using your uploaded notes' },
   { id: '69a4fd7b6f8bdb5f8163f980', name: 'Study Planner', purpose: 'Generates personalized study plans and practice tests' },
+  { id: '69a50028b804714191c768d2', name: 'Voice Tutor', purpose: 'Voice-based multilingual tutoring' },
 ]
 
 // Nav items
 const NAV_ITEMS = [
   { id: 'chat', label: 'Chat', icon: FiMessageSquare },
+  { id: 'voice', label: 'Voice Tutor', icon: FiMic },
   { id: 'notes', label: 'My Notes', icon: FiFileText },
   { id: 'planner', label: 'Study Planner', icon: FiCalendar },
   { id: 'revision', label: 'Revision & Tests', icon: FiCheckSquare },
@@ -167,6 +170,12 @@ export default function Page() {
           <div className="flex-1 overflow-hidden">
             {activeScreen === 'chat' && (
               <ChatSection
+                onAgentActive={handleAgentActive}
+                sampleMode={sampleMode}
+              />
+            )}
+            {activeScreen === 'voice' && (
+              <VoiceTutorSection
                 onAgentActive={handleAgentActive}
                 sampleMode={sampleMode}
               />

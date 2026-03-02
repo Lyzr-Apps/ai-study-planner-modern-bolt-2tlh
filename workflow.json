@@ -3,12 +3,15 @@
     {"id": "input_node", "type": "Input", "label": "User Input", "nodeCategory": "input"},
     {"id": "study_helper_agent", "type": "Agent", "label": "Study Helper Agent", "nodeCategory": "agent"},
     {"id": "study_planner_agent", "type": "Agent", "label": "Study Planner Agent", "nodeCategory": "agent"},
+    {"id": "voice_tutor_agent", "type": "Agent", "label": "Voice Study Tutor", "nodeCategory": "agent"},
     {"id": "output_node", "type": "Output", "label": "Output", "nodeCategory": "end"}
   ],
   "edges": [
     {"source": "input_node", "target": "study_helper_agent"},
     {"source": "input_node", "target": "study_planner_agent"},
+    {"source": "input_node", "target": "voice_tutor_agent"},
     {"source": "study_helper_agent", "target": "output_node"},
-    {"source": "study_planner_agent", "target": "output_node"}
+    {"source": "study_planner_agent", "target": "output_node"},
+    {"source": "voice_tutor_agent", "target": "output_node"}
   ]
 }
