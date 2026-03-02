@@ -1,0 +1,22 @@
+{
+  "agent_name": "Study Planner Agent",
+  "agent_id": "69a4fd7b6f8bdb5f8163f980",
+  "description": "Creates smart study timetables, revision schedules, identifies weak topics, generates targeted practice tests, and provides daily study reminders.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "timetable": "string",
+    "revision_schedule": "string",
+    "practice_tests": "string",
+    "daily_reminders": "string",
+    "study_tips": "string"
+  },
+  "example_response": {
+    "timetable": "Weekly study timetable in markdown table format",
+    "revision_schedule": "Day-by-day revision schedule with spaced repetition",
+    "practice_tests": "Practice test questions for weak topics with answers",
+    "daily_reminders": "Daily study reminders with specific tasks and motivation",
+    "study_tips": "Personalized study tips based on the student's weak areas"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "agent_name": "Study Planner Agent",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "has_knowledge_base": false,
+  "schema": {
+    "timetable": "string - Weekly study timetable in markdown table format",
+    "revision_schedule": "string - Day-by-day revision schedule with spaced repetition",
+    "practice_tests": "string - Practice test questions for weak topics with answers",
+    "daily_reminders": "string - Daily study reminders with specific tasks and motivation",
+    "study_tips": "string - Personalized study tips based on the student's weak areas"
+  }
+}

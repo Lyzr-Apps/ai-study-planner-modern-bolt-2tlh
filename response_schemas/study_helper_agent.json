@@ -1,0 +1,12 @@
+{
+  "agent_name": "Study Helper Agent",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "has_knowledge_base": true,
+  "schema": {
+    "answer": "string - The detailed answer or explanation in markdown format",
+    "sources": "string - References to the relevant parts of the study notes used",
+    "follow_up_suggestions": "string - Suggested follow-up questions the student might want to ask"
+  }
+}

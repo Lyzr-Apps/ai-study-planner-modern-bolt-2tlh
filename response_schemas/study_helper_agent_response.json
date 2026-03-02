@@ -1,0 +1,18 @@
+{
+  "agent_name": "Study Helper Agent",
+  "agent_id": "69a4fd686f8bdb5f8163f97e",
+  "description": "Answers questions, solves problems step-by-step, explains concepts, and provides study assistance by searching through the user's uploaded notes and documents via RAG.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "answer": "string",
+    "sources": "string",
+    "follow_up_suggestions": "string"
+  },
+  "example_response": {
+    "answer": "The detailed answer or explanation in markdown format",
+    "sources": "References to the relevant parts of the study notes used",
+    "follow_up_suggestions": "Suggested follow-up questions the student might want to ask"
+  }
+}

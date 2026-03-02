@@ -1,0 +1,15 @@
+{
+  "agents": {
+    "study_helper_agent": {
+      "agent_id": "69a4fd686f8bdb5f8163f97e",
+      "name": "Study Helper Agent",
+      "has_knowledge_base": true,
+      "rag_id": "69a4fd58f572c99c0ffc04e6"
+    },
+    "study_planner_agent": {
+      "agent_id": "69a4fd7b6f8bdb5f8163f980",
+      "name": "Study Planner Agent",
+      "has_knowledge_base": false
+    }
+  }
+}
