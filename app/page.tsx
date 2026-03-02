@@ -197,6 +197,7 @@ export default function Page() {
               <RevisionTestsSection
                 plannerData={plannerData}
                 sampleMode={sampleMode}
+                onAgentActive={handleAgentActive}
               />
             )}
           </div>
