@@ -16,6 +16,8 @@ import {
   FiActivity,
   FiAlertCircle,
   FiLoader,
+  FiCheck,
+  FiArrowRight,
 } from 'react-icons/fi'
 
 const VOICE_AGENT_ID = '69a50028b804714191c768d2'
@@ -39,28 +41,252 @@ const SAMPLE_TRANSCRIPT: TranscriptEntry[] = [
   {
     id: 's1',
     role: 'user',
-    text: 'Can you explain what photosynthesis is?',
+    text: 'Can you solve 2x + 5 = 15?',
     timestamp: new Date(),
   },
   {
     id: 's2',
     role: 'assistant',
-    text: 'Of course! Photosynthesis is the process by which plants convert sunlight, carbon dioxide, and water into glucose and oxygen. Think of it like cooking — the plant uses sunlight as energy, CO2 from the air and water from the soil as ingredients, and produces food (glucose) for itself while releasing oxygen as a byproduct. The equation is: 6CO2 + 6H2O + light energy produces C6H12O6 + 6O2.',
+    text: 'Let me solve this step by step.\n\nStep 1: We start with the equation 2x + 5 = 15.\n\nStep 2: Subtract 5 from both sides.\n2x = 15 - 5\n2x = 10\n\nStep 3: Divide both sides by 2.\nx = 10 / 2\nx = 5\n\nFinal Answer: x = 5\n\nWould you like me to explain any step in more detail?',
     timestamp: new Date(),
   },
   {
     id: 's3',
     role: 'user',
-    text: 'Where does this happen inside the plant?',
+    text: 'Now solve x^2 - 4x + 3 = 0',
     timestamp: new Date(),
   },
   {
     id: 's4',
     role: 'assistant',
-    text: 'Great follow-up question! Photosynthesis happens inside the chloroplasts, which are organelles found in plant cells, particularly in the leaves. Inside the chloroplasts, there is a green pigment called chlorophyll — that is what gives leaves their green color and it is what captures the sunlight. The chloroplast has two main parts: the thylakoids where light reactions happen, and the stroma where the Calvin cycle takes place to produce glucose.',
+    text: 'Let me factor this quadratic equation step by step.\n\nStep 1: We have x² - 4x + 3 = 0\n\nStep 2: Find two numbers that multiply to give 3 and add to give -4.\nThose numbers are -1 and -3 because:\n(-1) × (-3) = 3\n(-1) + (-3) = -4\n\nStep 3: Factor the equation.\n(x - 1)(x - 3) = 0\n\nStep 4: Set each factor equal to zero.\nx - 1 = 0  →  x = 1\nx - 3 = 0  →  x = 3\n\nFinal Answer: x = 1 or x = 3\n\nWould you like me to verify these solutions or explain the factoring method further?',
     timestamp: new Date(),
   },
 ]
+
+/**
+ * Format transcript text to detect and render:
+ * - Step-by-step solutions
+ * - Math expressions and equations
+ * - Final answers
+ * - Numbered lists
+ * - Key terms
+ */
+function formatTranscriptText(text: string): React.ReactNode[] {
+  if (!text) return []
+
+  const lines = text.split('\n')
+  const elements: React.ReactNode[] = []
+  let i = 0
+
+  for (const line of lines) {
+    const trimmed = line.trim()
+    const key = `line-${i++}`
+
+    if (!trimmed) {
+      elements.push(<div key={key} className="h-1.5" />)
+      continue
+    }
+
+    // Final Answer line
+    if (/^(Final\s+Answer|Answer|Solution|Result)\s*[:]/i.test(trimmed)) {
+      const parts = trimmed.split(/:\s*(.+)/)
+      elements.push(
+        <div key={key} className="flex items-start gap-2 mt-3 mb-1 bg-green-50 border border-green-200 px-3 py-2">
+          <FiCheck className="w-4 h-4 text-green-700 mt-0.5 flex-shrink-0" />
+          <div>
+            <span className="text-xs font-sans font-bold uppercase tracking-wider text-green-700">
+              {parts[0]}:
+            </span>
+            {parts[1] && (
+              <span className="ml-1.5 text-sm font-sans font-semibold text-green-900">
+                {renderMathInline(parts[1])}
+              </span>
+            )}
+          </div>
+        </div>
+      )
+      continue
+    }
+
+    // Step lines
+    const stepMatch = trimmed.match(/^(Step\s+\d+)\s*[:.]?\s*(.*)/i)
+    if (stepMatch) {
+      elements.push(
+        <div key={key} className="flex items-start gap-2.5 mt-2.5 mb-0.5">
+          <span className="inline-flex items-center justify-center w-6 h-6 border border-foreground/20 bg-secondary text-xs font-mono font-semibold flex-shrink-0 mt-0.5">
+            {stepMatch[1].replace(/step\s*/i, '')}
+          </span>
+          <span className="text-sm font-sans pt-0.5" style={{ lineHeight: '1.7' }}>
+            {renderMathInline(stepMatch[2])}
+          </span>
+        </div>
+      )
+      continue
+    }
+
+    // Numbered list items (1. 2. etc, but not step-like)
+    const numMatch = trimmed.match(/^(\d+)\.\s+(.+)/)
+    if (numMatch) {
+      elements.push(
+        <div key={key} className="flex items-start gap-2.5 mt-1.5 ml-1">
+          <span className="text-xs font-mono text-muted-foreground font-semibold mt-1 flex-shrink-0 w-4 text-right">
+            {numMatch[1]}.
+          </span>
+          <span className="text-sm font-sans" style={{ lineHeight: '1.7' }}>
+            {renderMathInline(numMatch[2])}
+          </span>
+        </div>
+      )
+      continue
+    }
+
+    // Bullet points
+    if (trimmed.startsWith('- ') || trimmed.startsWith('• ')) {
+      elements.push(
+        <div key={key} className="flex items-start gap-2 mt-1 ml-2">
+          <span className="w-1.5 h-1.5 bg-foreground/40 mt-2 flex-shrink-0" />
+          <span className="text-sm font-sans" style={{ lineHeight: '1.7' }}>
+            {renderMathInline(trimmed.slice(2))}
+          </span>
+        </div>
+      )
+      continue
+    }
+
+    // Equation-only lines (contains = and math-like content, short enough to be an equation)
+    if (isEquationLine(trimmed)) {
+      elements.push(
+        <div key={key} className="my-1.5 ml-8 px-3 py-1.5 bg-secondary/60 border-l-2 border-foreground/20 font-mono text-sm">
+          {renderMathInline(trimmed)}
+        </div>
+      )
+      continue
+    }
+
+    // Regular text
+    elements.push(
+      <p key={key} className="text-sm font-sans" style={{ lineHeight: '1.7' }}>
+        {renderMathInline(trimmed)}
+      </p>
+    )
+  }
+
+  return elements
+}
+
+/** Check if a line looks like a standalone equation */
+function isEquationLine(line: string): boolean {
+  if (line.length > 80) return false
+  if (!/[=]/.test(line)) return false
+  // Must have math-like characters beyond just words
+  const mathChars = line.match(/[0-9x-zX-Z²³√πΣ∫+\-×÷=^(){}[\]/]/g)
+  if (!mathChars || mathChars.length < 3) return false
+  // Should not start with common sentence starters
+  if (/^(the|a|an|it|we|i|so|let|this|that|when|if|as|for|to|in)/i.test(line)) return false
+  return true
+}
+
+/** Render inline math notation in text */
+function renderMathInline(text: string): React.ReactNode {
+  if (!text) return null
+
+  // Process the text to add formatting for math expressions
+  const parts: React.ReactNode[] = []
+  let remaining = text
+  let partKey = 0
+
+  // Pattern to find math-like expressions
+  // Handles: x², x³, x^n, √x, fractions like a/b within math context
+  while (remaining.length > 0) {
+    // Superscript numbers: x2 or x² patterns
+    const supMatch = remaining.match(/^(.*?)(\w)\^(\{[^}]+\}|\w+|[0-9])(.*)$/)
+    if (supMatch) {
+      if (supMatch[1]) {
+        parts.push(<React.Fragment key={`p${partKey++}`}>{highlightKeyTerms(supMatch[1])}</React.Fragment>)
+      }
+      const exponent = supMatch[3].replace(/[{}]/g, '')
+      parts.push(
+        <span key={`p${partKey++}`} className="font-mono">
+          {supMatch[2]}<sup className="text-xs">{exponent}</sup>
+        </span>
+      )
+      remaining = supMatch[4]
+      continue
+    }
+
+    // Unicode superscripts already in text (², ³)
+    const uniSupMatch = remaining.match(/^(.*?)(\w)([²³⁴⁵⁶⁷⁸⁹⁰]+)(.*)$/)
+    if (uniSupMatch) {
+      if (uniSupMatch[1]) {
+        parts.push(<React.Fragment key={`p${partKey++}`}>{highlightKeyTerms(uniSupMatch[1])}</React.Fragment>)
+      }
+      parts.push(
+        <span key={`p${partKey++}`} className="font-mono">
+          {uniSupMatch[2]}<sup className="text-xs">{uniSupMatch[3]}</sup>
+        </span>
+      )
+      remaining = uniSupMatch[4]
+      continue
+    }
+
+    // Square root: √(expr) or √expr
+    const sqrtMatch = remaining.match(/^(.*?)√\(?([^)\s]+)\)?(.*)$/)
+    if (sqrtMatch) {
+      if (sqrtMatch[1]) {
+        parts.push(<React.Fragment key={`p${partKey++}`}>{highlightKeyTerms(sqrtMatch[1])}</React.Fragment>)
+      }
+      parts.push(
+        <span key={`p${partKey++}`} className="font-mono inline-flex items-baseline">
+          <span className="text-base">√</span>
+          <span className="border-t border-foreground px-0.5">{sqrtMatch[2]}</span>
+        </span>
+      )
+      remaining = sqrtMatch[3]
+      continue
+    }
+
+    // Arrow notation: -> or →
+    const arrowMatch = remaining.match(/^(.*?)\s*(?:->|→)\s*(.*)$/)
+    if (arrowMatch) {
+      if (arrowMatch[1]) {
+        parts.push(<React.Fragment key={`p${partKey++}`}>{highlightKeyTerms(arrowMatch[1])}</React.Fragment>)
+      }
+      parts.push(
+        <FiArrowRight key={`p${partKey++}`} className="inline w-3.5 h-3.5 mx-1 text-muted-foreground" />
+      )
+      remaining = arrowMatch[2]
+      continue
+    }
+
+    // No more math patterns, output the rest
+    parts.push(<React.Fragment key={`p${partKey++}`}>{highlightKeyTerms(remaining)}</React.Fragment>)
+    break
+  }
+
+  return <>{parts}</>
+}
+
+/** Highlight key terms like bold markers */
+function highlightKeyTerms(text: string): React.ReactNode {
+  if (!text) return null
+  // Bold text with ** markers
+  const boldParts = text.split(/\*\*([^*]+)\*\*/)
+  if (boldParts.length > 1) {
+    return (
+      <>
+        {boldParts.map((part, i) =>
+          i % 2 === 1 ? (
+            <strong key={i} className="font-semibold">{part}</strong>
+          ) : (
+            <React.Fragment key={i}>{part}</React.Fragment>
+          )
+        )}
+      </>
+    )
+  }
+  return text
+}
 
 export default function VoiceTutorSection({ onAgentActive, sampleMode }: VoiceTutorSectionProps) {
   const [status, setStatus] = useState<ConnectionStatus>('disconnected')
@@ -382,11 +608,11 @@ export default function VoiceTutorSection({ onAgentActive, sampleMode }: VoiceTu
                 Voice Study Session
               </h2>
               <p className="text-muted-foreground text-sm max-w-md mb-2 font-sans" style={{ lineHeight: '1.7' }}>
-                Start a voice conversation with your AI tutor. Ask it to explain topics from your PDFs, solve problems,
-                or discuss any academic subject. Speak in any language -- the tutor will respond in your language.
+                Start a voice conversation with your AI tutor. Ask it to solve math problems step by step,
+                explain formulas, or discuss any academic subject. Speak in any language.
               </p>
               <div className="flex flex-wrap gap-2 mt-4 max-w-lg justify-center">
-                {['Explain photosynthesis', 'Solve quadratic equations', 'Summarize my notes on World War II', 'Quiz me on chemistry'].map((suggestion) => (
+                {['Solve 2x + 5 = 15 step by step', 'Explain the quadratic formula', 'What is the derivative of x^3 + 2x?', 'Explain photosynthesis', 'Quiz me on chemistry'].map((suggestion) => (
                   <span
                     key={suggestion}
                     className="text-xs border border-border px-3 py-1.5 bg-card text-muted-foreground font-sans"
@@ -404,8 +630,8 @@ export default function VoiceTutorSection({ onAgentActive, sampleMode }: VoiceTu
               key={entry.id}
               className={cn('flex', entry.role === 'user' ? 'justify-end' : 'justify-start')}
             >
-              <div className={cn('max-w-[80%]', entry.role === 'user' ? 'text-right' : '')}>
-                <div className="flex items-center gap-2 mb-1.5">
+              <div className={cn('max-w-[85%]', entry.role === 'user' ? 'text-right' : '')}>
+                <div className={cn('flex items-center gap-2 mb-1.5', entry.role === 'user' ? 'justify-end' : '')}>
                   {entry.role === 'assistant' && <FiBookOpen className="w-3.5 h-3.5 text-muted-foreground" />}
                   <span className="text-xs font-sans text-muted-foreground uppercase tracking-wider">
                     {entry.role === 'user' ? 'You' : 'Voice Tutor'}
@@ -418,7 +644,13 @@ export default function VoiceTutorSection({ onAgentActive, sampleMode }: VoiceTu
                     entry.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-card'
                   )}
                 >
-                  <p className="text-sm font-sans" style={{ lineHeight: '1.7' }}>{entry.text}</p>
+                  {entry.role === 'assistant' ? (
+                    <div className="space-y-0">
+                      {formatTranscriptText(entry.text)}
+                    </div>
+                  ) : (
+                    <p className="text-sm font-sans" style={{ lineHeight: '1.7' }}>{entry.text}</p>
+                  )}
                 </div>
               </div>
             </div>
